@@ -761,7 +761,7 @@ function OrderConfirmationContent() {
               {isCancelled ? (
                 <>
                   Đơn hàng <strong>#BL-{order.id}</strong> đã bị hủy
-                  hoặc hết hạn thanh toán (quá 5 phút).
+                  hoặc hết hạn thanh toán (quá 15 phút).
                 </>
               ) : isPaymentFailed ? (
                 <>
@@ -772,7 +772,7 @@ function OrderConfirmationContent() {
               ) : isPending ? (
                 <>
                   Đơn hàng <strong>#BL-{order.id}</strong> đang chờ
-                  hoàn tất thanh toán trong vòng 5 phút để chuyển xuống quầy Barista.
+                  hoàn tất thanh toán trong vòng 15 phút để chuyển xuống quầy Barista.
                 </>
               ) : isReady ? (
                 <>
@@ -945,7 +945,7 @@ function OrderConfirmationContent() {
                           : isPaymentFailed
                             ? "Thanh toán trước đó bị gián đoạn hoặc thất bại. Quý khách có thể thử thanh toán lại hoặc hủy đơn hàng."
                             : isPending
-                              ? "Đơn hàng chưa được gửi xuống Barista KDS. Vui lòng hoàn tất thanh toán trong 5 phút trước khi đơn tự động hủy."
+                              ? "Đơn hàng chưa được gửi xuống Barista KDS. Vui lòng hoàn tất thanh toán trong 15 phút trước khi đơn tự động hủy."
                               : isReady
                                 ? "Ly nước của bạn đã hoàn thiện và đặt sẵn trên kệ trả món Express Pickup."
                                 : isCompleted

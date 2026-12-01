@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BrewLiteLogo from "../components/BrewLiteLogo";
 import { useAuthStore, apiFetch } from "../store/authStore";
-import { getProductUnitLabel, isBakeryProduct } from "../store/cartStore";
+import { getProductUnitLabel, isBakeryProduct, useCartStore } from "../store/cartStore";
 
 interface Ingredient {
   id: number;
@@ -1703,6 +1703,7 @@ export default function AdminPortalPage() {
           </Link>
           <button
             onClick={() => {
+              useCartStore.getState().clearCart();
               logout();
               router.push("/login");
             }}

@@ -34,7 +34,7 @@ function vnd(amount: number): string {
 
 const DEFAULT_BALANCE = 1000000; // 1.000.000đ mặc định
 const BALANCE_STORAGE_KEY = "zalopay_sandbox_wallet_balance";
-const GATEWAY_TTL_SECONDS = 300; // 5 phút đồng bộ theo TTL backend
+const GATEWAY_TTL_SECONDS = 900; // 15 phút đồng bộ theo TTL backend
 const ACTIVE_PENDING_ORDER_KEY = "brewlite_active_pending_order";
 const EXPIRY_SYNC_BACKOFF_MS = [1200, 2500, 4000] as const;
 const PAID_ORDER_STATUSES: ReadonlySet<string> = new Set([
@@ -119,7 +119,7 @@ function ZaloPayGatewayContent() {
   const [orderInfo, setOrderInfo] = useState<GatewayOrderInfo | null>(null);
   const amount = orderInfo?.totalAmount ?? initialAmount;
   const [walletBalance, setWalletBalance] = useState<number>(DEFAULT_BALANCE);
-  const [timeLeft, setTimeLeft] = useState(GATEWAY_TTL_SECONDS); // 5 phút (300s) đếm ngược
+  const [timeLeft, setTimeLeft] = useState(GATEWAY_TTL_SECONDS); // 15 phút (900s) đếm ngược
   const [status, setStatus] = useState<"READY" | "PROCESSING" | "SUCCESS" | "FAILED">("READY");
   const [isCancelling, setIsCancelling] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -194,7 +194,7 @@ function ZaloPayGatewayContent() {
           setTimeLeft(0);
           setStatus("FAILED");
           setErrorMessage(
-            `Đơn hàng #${orderId} đã bị hủy hoặc hết hạn thanh toán (quá 5 phút). Nguyên liệu giữ chỗ đã được hoàn trả.`
+            `Đơn hàng #${orderId} đã bị hủy hoặc hết hạn thanh toán (quá 15 phút). Nguyên liệu giữ chỗ đã được hoàn trả.`
           );
           return;
         }
@@ -219,7 +219,7 @@ function ZaloPayGatewayContent() {
     };
   }, [_hasHydrated, isAuthenticated, orderId]);
 
-  // Đếm ngược 5 phút (300s) đồng bộ theo createdAt của đơn hàng
+  // Đếm ngược 15 phút (900s) đồng bộ theo createdAt của đơn hàng
   useEffect(() => {
     if (status === "SUCCESS" || orderInfo?.status === "CANCELLED") return;
     const orderCreatedAt = orderInfo?.createdAt;
@@ -244,7 +244,7 @@ function ZaloPayGatewayContent() {
   const showExpiryRefreshPrompt =
     isAwaitingExpirySync && expirySyncExhaustedKey === String(orderId);
 
-  // Khi hết thời gian 5 phút, kiểm tra lại trạng thái thực tế từ backend với bounded backoff (1.2s -> 2.5s -> 4s)
+  // Khi hết thời gian 15 phút, kiểm tra lại trạng thái thực tế từ backend với bounded backoff (1.2s -> 2.5s -> 4s)
   useEffect(() => {
     if (!isAwaitingExpirySync) {
       return;
@@ -279,7 +279,7 @@ function ZaloPayGatewayContent() {
               setTimeLeft(0);
               setStatus("FAILED");
               setErrorMessage(
-                `Đơn hàng #${orderId} đã bị hủy hoặc hết hạn thanh toán (quá 5 phút). Nguyên liệu giữ chỗ đã được hoàn trả.`
+                `Đơn hàng #${orderId} đã bị hủy hoặc hết hạn thanh toán (quá 15 phút). Nguyên liệu giữ chỗ đã được hoàn trả.`
               );
               return;
             }
@@ -327,7 +327,7 @@ function ZaloPayGatewayContent() {
         setTimeLeft(0);
         setStatus("FAILED");
         setErrorMessage(
-          `Đơn hàng #${orderId} đã bị hủy hoặc hết hạn thanh toán (quá 5 phút). Nguyên liệu giữ chỗ đã được hoàn trả.`
+          `Đơn hàng #${orderId} đã bị hủy hoặc hết hạn thanh toán (quá 15 phút). Nguyên liệu giữ chỗ đã được hoàn trả.`
         );
         return;
       }
@@ -413,7 +413,7 @@ function ZaloPayGatewayContent() {
     if (timeLeft <= 0 || orderInfo?.status === "CANCELLED") {
       setStatus("FAILED");
       setErrorMessage(
-        "Đơn hàng đã hết hạn thanh toán (quá 5 phút) hoặc đã bị hủy. Vui lòng quay lại Checkout hoặc xem Lịch sử đơn hàng."
+        "Đơn hàng đã hết hạn thanh toán (quá 15 phút) hoặc đã bị hủy. Vui lòng quay lại Checkout hoặc xem Lịch sử đơn hàng."
       );
       return;
     }
@@ -527,7 +527,7 @@ function ZaloPayGatewayContent() {
             : res.status === 409
             ? "Trạng thái đơn hàng vừa thay đổi bởi thao tác khác. Vui lòng kiểm tra lại trạng thái đơn hàng."
             : res.status === 400
-            ? "Đơn hàng đã hết hạn thanh toán (quá 5 phút) hoặc trạng thái không hợp lệ."
+            ? "Đơn hàng đã hết hạn thanh toán (quá 15 phút) hoặc trạng thái không hợp lệ."
             : "Xác thực giao dịch từ máy chủ ZaloPay thất bại";
         setErrorMessage(extractGatewayErrorMessage(data, fallbackMsg));
 
@@ -600,7 +600,7 @@ function ZaloPayGatewayContent() {
     }
   };
 
-  // Hành động 2B: Quay lại Checkout giữ nguyên đơn 5 phút (không hủy DB)
+  // Hành động 2B: Quay lại Checkout giữ nguyên đơn 15 phút (không hủy DB)
   const handleBackToCheckout = () => {
     if (status === "PROCESSING" || isCancelling) return;
     router.push(orderId ? `/checkout?orderId=${orderId}` : "/orders");
@@ -921,7 +921,7 @@ function ZaloPayGatewayContent() {
                     </div>
                   </div>
 
-                  {/* Thông báo hết hạn thanh toán 5 phút hoặc đơn đã hủy */}
+                  {/* Thông báo hết hạn thanh toán 15 phút hoặc đơn đã hủy */}
                   {isExpiredOrCancelled && (
                     <div className="mb-4 p-4 bg-amber-50 border-2 border-amber-300 text-amber-950 rounded-2xl text-xs space-y-2.5">
                       <div className="flex items-start gap-2.5">
@@ -930,7 +930,7 @@ function ZaloPayGatewayContent() {
                           <p className="font-bold text-sm text-amber-900">
                             {orderInfo?.status === "CANCELLED"
                               ? `Đơn hàng #${orderId} đã bị hủy hoặc hết hạn`
-                              : "Đã hết thời gian giữ đơn hàng (5 phút)"}
+                              : "Đã hết thời gian giữ đơn hàng (15 phút)"}
                           </p>
                           <p className="text-amber-800 mt-0.5 leading-relaxed">
                             Không thể xác nhận thanh toán qua ZaloPay sau khi hết hạn. Vui lòng quay lại BrewLite để kiểm tra đơn hoặc đặt đơn mới.
@@ -976,7 +976,7 @@ function ZaloPayGatewayContent() {
                     <span>
                       {isExpiredOrCancelled ? (
                         <>
-                          Phiên thanh toán đã đóng sau 5 phút. Bấm{" "}
+                          Phiên thanh toán đã đóng sau 15 phút. Bấm{" "}
                           <strong>Về trang Checkout</strong> hoặc <strong>Xem Lịch sử đơn hàng</strong> ở trên để tiếp tục.
                         </>
                       ) : isInsufficient ? (
@@ -1076,7 +1076,7 @@ function ZaloPayGatewayContent() {
                     )}
                   </button>
 
-                  {/* NÚT PHỤ 1: QUAY LẠI CHECKOUT GIỮ NGUYÊN ĐƠN 5 PHÚT (KHÔNG HỦY DB) */}
+                  {/* NÚT PHỤ 1: QUAY LẠI CHECKOUT GIỮ NGUYÊN ĐƠN 15 PHÚT (KHÔNG HỦY DB) */}
                   <button
                     type="button"
                     disabled={status === "PROCESSING" || isCancelling}
@@ -1084,7 +1084,7 @@ function ZaloPayGatewayContent() {
                     className="w-full py-3 px-4 bg-[#F2F7FF] hover:bg-[#E5EFFF] text-[#0052CC] font-bold rounded-2xl text-xs sm:text-sm border border-[#BFDBFE] transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ArrowLeft size={15} />
-                    <span>Quay lại Checkout (giữ đơn 5 phút)</span>
+                    <span>Quay lại Checkout (giữ đơn 15 phút)</span>
                   </button>
 
                   {/* NÚT PHỤ 2: HỦY ĐƠN THỰC SỰ & HOÀN KHO */}

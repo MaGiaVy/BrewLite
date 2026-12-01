@@ -207,7 +207,7 @@ interface OrderCustomizationEntry {
   notes?: string;
 }
 
-const CHECKOUT_TTL_SECONDS = 300;
+const CHECKOUT_TTL_SECONDS = 900;
 const ACTIVE_PENDING_ORDER_KEY = "brewlite_active_pending_order";
 const EXPIRY_SYNC_BACKOFF_MS = [1200, 2500, 4000] as const;
 const PAID_ORDER_STATUSES: ReadonlySet<OrderDetail["status"]> = new Set([
@@ -378,7 +378,7 @@ function CheckoutContent() {
     }
   };
 
-  // Tự động kết nối máy chủ ZaloPay Sandbox khi khách hàng chọn ZaloPay (chỉ khi đơn > 0đ, đang PENDING và còn hạn 5 phút)
+  // Tự động kết nối máy chủ ZaloPay Sandbox khi khách hàng chọn ZaloPay (chỉ khi đơn > 0đ, đang PENDING và còn hạn 15 phút)
   const orderId = order?.id;
   const orderStatus = order?.status;
   const orderCreatedAt = order?.createdAt;
@@ -539,7 +539,7 @@ function CheckoutContent() {
     }
   }, [_hasHydrated, isAuthenticated, orderIdParam, isCanceled, router]);
 
-  // ── Đếm ngược 5 phút (300s) đồng bộ theo order.createdAt cho cả PENDING & PAYMENT_FAILED ──
+  // ── Đếm ngược 15 phút (900s) đồng bộ theo order.createdAt cho cả PENDING & PAYMENT_FAILED ──
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   // Tải chi tiết đơn hàng GET /orders/:id
@@ -979,7 +979,7 @@ function CheckoutContent() {
 
     if (order.status === "CANCELLED" || isOrderExpired) {
       setErrorMessage(
-        "Đơn hàng này đã bị hủy hoặc hết hạn thanh toán (quá 5 phút); nguyên liệu giữ chỗ và voucher đã được hoàn trả. Vui lòng tạo đơn mới từ Thực đơn."
+        "Đơn hàng này đã bị hủy hoặc hết hạn thanh toán (quá 15 phút); nguyên liệu giữ chỗ và voucher đã được hoàn trả. Vui lòng tạo đơn mới từ Thực đơn."
       );
       return;
     }
@@ -1151,7 +1151,7 @@ function CheckoutContent() {
           </div>
         )}
 
-        {/* ── Banner đếm ngược 5 phút (300s) tự hủy đơn và hoàn trả kho ── */}
+        {/* ── Banner đếm ngược 15 phút (900s) tự hủy đơn và hoàn trả kho ── */}
         {!effectiveLoadingOrder &&
           order &&
           (order.status === "PENDING" || order.status === "PAYMENT_FAILED") &&
@@ -1179,13 +1179,13 @@ function CheckoutContent() {
                   <p className="text-sm font-bold">
                     {checkoutRemaining > 0
                       ? order.status === "PAYMENT_FAILED"
-                        ? "Thanh toán chưa hoàn tất — Còn thời gian giữ chỗ nguyên liệu (5 phút)"
-                        : "Đang giữ chỗ nguyên liệu tại quầy Barista (5 phút)"
-                      : "Đơn hàng đã hết hạn thanh toán (quá 5 phút)"}
+                        ? "Thanh toán chưa hoàn tất — Còn thời gian giữ chỗ nguyên liệu (15 phút)"
+                        : "Đang giữ chỗ nguyên liệu tại quầy Barista (15 phút)"
+                      : "Đơn hàng đã hết hạn thanh toán (quá 15 phút)"}
                   </p>
                   <p className="text-xs opacity-80 mt-0.5">
                     {checkoutRemaining > 0
-                      ? `Vui lòng hoàn tất thanh toán trước khi hết giờ. Nếu quá 5 phút, hệ thống sẽ tự động hủy đơn #${order.id} và hoàn trả nguyên liệu, ưu đãi.`
+                      ? `Vui lòng hoàn tất thanh toán trước khi hết giờ. Nếu quá 15 phút, hệ thống sẽ tự động hủy đơn #${order.id} và hoàn trả nguyên liệu, ưu đãi.`
                       : "Toàn bộ nguyên liệu giữ chỗ và voucher (nếu có) đã được hoàn trả. Vui lòng tạo đơn mới."}
                   </p>
                   {showExpiryRefreshPrompt && (
@@ -1612,7 +1612,7 @@ function CheckoutContent() {
                       {"Phiên ZaloPay vừa đóng — Đơn hàng chưa hủy".normalize("NFC")}
                     </h4>
                     <p className="text-xs text-[#92400E] mt-0.5 leading-relaxed">
-                      {"Đơn hàng của bạn vẫn đang được giữ trong thời hạn 5 phút. Bạn có thể chọn phương thức khác hoặc tiếp tục thanh toán ngay bên dưới.".normalize(
+                      {"Đơn hàng của bạn vẫn đang được giữ trong thời hạn 15 phút. Bạn có thể chọn phương thức khác hoặc tiếp tục thanh toán ngay bên dưới.".normalize(
                         "NFC"
                       )}
                     </p>
@@ -1636,7 +1636,7 @@ function CheckoutContent() {
                       </h3>
                       <p className="text-xs text-[#7C2D12] mt-1 leading-relaxed">
                         {isOrderExpired
-                          ? "Đơn hàng đã quá hạn thanh toán (5 phút). Vui lòng đặt đơn hàng mới từ Thực đơn.".normalize(
+                          ? "Đơn hàng đã quá hạn thanh toán (15 phút). Vui lòng đặt đơn hàng mới từ Thực đơn.".normalize(
                               "NFC"
                             )
                           : "Giao dịch trước đó chưa thành công. Nhấn \"Thử lại thanh toán\" để đưa đơn về trạng thái chờ thanh toán (PENDING) trước khi thanh toán lại qua Mock hoặc ZaloPay.".normalize(
@@ -2502,7 +2502,7 @@ function CheckoutContent() {
                       ) : isOrderExpired ? (
                         <>
                           <XCircle size={18} />
-                          <span>{"Đơn hàng đã hết hạn (quá 5 phút)".normalize("NFC")}</span>
+                          <span>{"Đơn hàng đã hết hạn (quá 15 phút)".normalize("NFC")}</span>
                         </>
                       ) : order.status === "PAYMENT_FAILED" ? (
                         <>

@@ -18,7 +18,7 @@ import { refundOrderResources } from '../orders/order-refund.helper.js';
 import { INT32_MAX } from '../common/pipes/parse-int32.pipe.js';
 import { normalizeIdempotencyKey } from '../common/helpers/idempotency-key.helper.js';
 
-const ORDER_PAYMENT_TTL_MS = 5 * 60 * 1000;
+const ORDER_PAYMENT_TTL_MS = 15 * 60 * 1000;
 
 export interface PaymentResponse {
   success: boolean;
@@ -419,7 +419,7 @@ export class PaymentsService {
     }
 
     if (order.status === OrderStatus.CANCELLED) {
-      throw new BadRequestException('Đơn hàng đã bị hủy hoặc hết hạn thanh toán (quá 5 phút). Vui lòng tạo đơn mới.');
+      throw new BadRequestException('Đơn hàng đã bị hủy hoặc hết hạn thanh toán (quá 15 phút). Vui lòng tạo đơn mới.');
     }
 
     if (
@@ -429,9 +429,9 @@ export class PaymentsService {
       await this.cancelExpiredOrder(
         order,
         userId ? `User #${userId}` : 'Hệ thống (Auto-Expire)',
-        'Hoàn kho do đơn hàng quá hạn 5 phút khi thanh toán',
+        'Hoàn kho do đơn hàng quá hạn 15 phút khi thanh toán',
       );
-      throw new BadRequestException('Đơn hàng đã hết hạn thanh toán (quá 5 phút) và đã được tự động hủy.');
+      throw new BadRequestException('Đơn hàng đã hết hạn thanh toán (quá 15 phút) và đã được tự động hủy.');
     }
 
     // 4. Lay amount tu order.totalAmount trong DB, tuyet doi khong nhan tu client
@@ -736,9 +736,9 @@ export class PaymentsService {
       await this.cancelExpiredOrder(
         order,
         userId ? `User #${userId}` : 'Hệ thống (Auto-Expire)',
-        'Hoàn kho do đơn hàng quá hạn 5 phút khi tạo giao dịch ZaloPay',
+        'Hoàn kho do đơn hàng quá hạn 15 phút khi tạo giao dịch ZaloPay',
       );
-      throw new BadRequestException('Đơn hàng đã hết hạn thanh toán (quá 5 phút) và đã được tự động hủy.');
+      throw new BadRequestException('Đơn hàng đã hết hạn thanh toán (quá 15 phút) và đã được tự động hủy.');
     }
 
     if (order.status === OrderStatus.PAYMENT_FAILED) {
@@ -892,22 +892,22 @@ export class PaymentsService {
         return { return_code: 1, return_message: 'Đơn hàng đã hết hạn hoặc bị hủy' };
       }
 
-      // BE-I1: Webhook đến sau khi đơn quá hạn 5 phút -> tự động hủy và hoàn kho/voucher, không chuyển PAID
+      // BE-I1: Webhook đến sau khi đơn quá hạn 15 phút -> tự động hủy và hoàn kho/voucher, không chuyển PAID
       if (
         (order.status === OrderStatus.PENDING || order.status === OrderStatus.PAYMENT_FAILED) &&
         this.isOrderExpired(order)
       ) {
         this.logger.warn(
-          `[ZaloPay Callback] Đơn hàng #${orderId} đã quá hạn thanh toán 5 phút, tự động hủy và hoàn kho.`,
+          `[ZaloPay Callback] Đơn hàng #${orderId} đã quá hạn thanh toán 15 phút, tự động hủy và hoàn kho.`,
         );
         await this.cancelExpiredOrder(
           order,
           'ZaloPay Callback (Auto-Expire)',
-          'Hoàn kho do webhook ZaloPay đến sau khi đơn hàng quá hạn 5 phút',
+          'Hoàn kho do webhook ZaloPay đến sau khi đơn hàng quá hạn 15 phút',
         );
         return {
           return_code: 0,
-          return_message: 'Đơn hàng đã quá hạn thanh toán (5 phút) và đã được hủy',
+          return_message: 'Đơn hàng đã quá hạn thanh toán (15 phút) và đã được hủy',
         };
       }
 
@@ -1041,7 +1041,7 @@ export class PaymentsService {
       };
     }
 
-    // BE-I1: Thực thi TTL 5 phút khi đơn đang PENDING hoặc PAYMENT_FAILED
+    // BE-I1: Thực thi TTL 15 phút khi đơn đang PENDING hoặc PAYMENT_FAILED
     if (
       (order.status === OrderStatus.PENDING || order.status === OrderStatus.PAYMENT_FAILED) &&
       this.isOrderExpired(order)
@@ -1049,13 +1049,13 @@ export class PaymentsService {
       await this.cancelExpiredOrder(
         order,
         userId ? `User #${userId}` : 'Hệ thống (Auto-Expire)',
-        'Hoàn kho do đơn hàng quá hạn 5 phút khi tra cứu trạng thái ZaloPay',
+        'Hoàn kho do đơn hàng quá hạn 15 phút khi tra cứu trạng thái ZaloPay',
       );
       return {
         orderId: order.id,
         status: OrderStatus.CANCELLED,
         isPaid: false,
-        message: 'Đơn hàng đã hết hạn thanh toán (quá 5 phút) và đã được tự động hủy.',
+        message: 'Đơn hàng đã hết hạn thanh toán (quá 15 phút) và đã được tự động hủy.',
       };
     }
 
@@ -1179,10 +1179,10 @@ export class PaymentsService {
       await this.cancelExpiredOrder(
         order,
         userId ? `User #${userId}` : 'Hệ thống (Auto-Expire)',
-        'Hoàn kho do đơn hàng quá hạn 5 phút khi xác nhận ZaloPay Sandbox',
+        'Hoàn kho do đơn hàng quá hạn 15 phút khi xác nhận ZaloPay Sandbox',
       );
       throw new BadRequestException(
-        'Đơn hàng đã hết hạn thanh toán (quá 5 phút) và đã được tự động hủy.',
+        'Đơn hàng đã hết hạn thanh toán (quá 15 phút) và đã được tự động hủy.',
       );
     }
 

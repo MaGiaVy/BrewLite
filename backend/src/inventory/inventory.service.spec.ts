@@ -490,7 +490,7 @@ describe('InventoryService — Sprint 4 (Admin BOM Warehouse, Full CRUD & Optimi
         discountCode: null,
         discountAmount: 0,
         voucherDeducted: false,
-        createdAt: new Date(Date.now() - 6 * 60 * 1000),
+        createdAt: new Date(Date.now() - 16 * 60 * 1000),
         items: [{ productId: 1, productName: 'Espresso', size: 'M', toppings: [], quantity: 1, unitPrice: 45000 }],
         user: null,
       };

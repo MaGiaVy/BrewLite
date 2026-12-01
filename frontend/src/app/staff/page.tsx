@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BrewLiteLogo from "../components/BrewLiteLogo";
 import { useAuthStore, apiFetch } from "../store/authStore";
+import { useCartStore } from "../store/cartStore";
 import { findNewPaidOrderIds, playWebAudioChime } from "../../lib/kds-chime";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -873,6 +874,7 @@ export default function BaristaKdsPage() {
             <button
               type="button"
               onClick={() => {
+                useCartStore.getState().clearCart();
                 logout();
                 router.push("/login");
               }}

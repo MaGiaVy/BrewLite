@@ -675,7 +675,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
       });
 
       it('đơn PAYMENT_FAILED quá hạn 5 phút tự động CAS cancel sang CANCELLED, gọi hoàn kho/voucher và ném BadRequestException', async () => {
-        const expiredDate = new Date(Date.now() - 6 * 60 * 1000);
+        const expiredDate = new Date(Date.now() - 16 * 60 * 1000);
         mockPrisma.order.findUnique.mockResolvedValue({
           id: 51,
           userId: 1,
@@ -751,7 +751,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
       });
 
       it('đơn PENDING quá hạn 5 phút cũng tự động CAS cancel sang CANCELLED và giảm DiscountCode.usageCount trước khi ném BadRequestException', async () => {
-        const expiredDate = new Date(Date.now() - 6 * 60 * 1000);
+        const expiredDate = new Date(Date.now() - 16 * 60 * 1000);
         mockPrisma.order.findUnique.mockResolvedValue({
           id: 52,
           userId: 1,
@@ -1213,7 +1213,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
             status: OrderStatus.PAYMENT_FAILED,
             discountCode: 'BEAN10',
             voucherDeducted: true,
-            createdAt: new Date(Date.now() - 6 * 60 * 1000),
+            createdAt: new Date(Date.now() - 16 * 60 * 1000),
             items: [],
           });
           mockPrisma.order.updateMany.mockResolvedValue({ count: 1 });
@@ -1328,7 +1328,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
             status: OrderStatus.PENDING,
             discountCode: 'SUMMER20',
             voucherDeducted: false,
-            createdAt: new Date(Date.now() - 6 * 60 * 1000),
+            createdAt: new Date(Date.now() - 16 * 60 * 1000),
             items: [],
           });
           mockPrisma.order.updateMany.mockResolvedValue({ count: 1 });
@@ -1764,7 +1764,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
             totalAmount: 85000,
             discountCode: 'SUMMER20',
             voucherDeducted: false,
-            createdAt: new Date(Date.now() - 6 * 60 * 1000),
+            createdAt: new Date(Date.now() - 16 * 60 * 1000),
             items: [],
           });
           mockPrisma.order.updateMany.mockResolvedValue({ count: 1 });
@@ -1784,7 +1784,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
             userId: 1,
             status: OrderStatus.PAYMENT_FAILED,
             totalAmount: 85000,
-            createdAt: new Date(Date.now() - 6 * 60 * 1000),
+            createdAt: new Date(Date.now() - 16 * 60 * 1000),
             items: [],
           });
           const failedRes = await service.getZaloPayStatus(35, 1, undefined, Role.CUSTOMER);
@@ -1939,7 +1939,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
             totalAmount: 85000,
             discountCode: 'SUMMER20',
             voucherDeducted: false,
-            createdAt: new Date(Date.now() - 6 * 60 * 1000),
+            createdAt: new Date(Date.now() - 16 * 60 * 1000),
             items: [],
           });
           mockPrisma.order.updateMany.mockResolvedValue({ count: 1 });
@@ -1959,7 +1959,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
             userId: 1,
             status: OrderStatus.PAYMENT_FAILED,
             totalAmount: 85000,
-            createdAt: new Date(Date.now() - 6 * 60 * 1000),
+            createdAt: new Date(Date.now() - 16 * 60 * 1000),
             items: [],
           });
           const failedRes = await service.getZaloPayStatus(35, 1, undefined, Role.CUSTOMER);
@@ -2081,7 +2081,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
             totalAmount: 75000,
             discountCode: 'SUMMER20',
             voucherDeducted: false,
-            createdAt: new Date(Date.now() - 6 * 60 * 1000),
+            createdAt: new Date(Date.now() - 16 * 60 * 1000),
             items: [],
           });
           mockPrisma.order.updateMany.mockResolvedValue({ count: 1 });
@@ -2095,7 +2095,7 @@ describe('Task 10 — Payments, State Machine, Idempotency, Optimistic Locking &
           });
 
           expect(res.return_code).toBe(0);
-          expect(res.return_message).toBe('Đơn hàng đã quá hạn thanh toán (5 phút) và đã được hủy');
+          expect(res.return_message).toBe('Đơn hàng đã quá hạn thanh toán (15 phút) và đã được hủy');
           expect(mockPrisma.order.updateMany).toHaveBeenCalledWith(
             expect.objectContaining({
               where: {

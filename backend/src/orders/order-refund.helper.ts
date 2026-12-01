@@ -275,7 +275,7 @@ export async function expirePendingOrders(
     return 0;
   }
 
-  const EXPIRE_TIMEOUT_MS = 5 * 60 * 1000;
+  const EXPIRE_TIMEOUT_MS = 15 * 60 * 1000;
   const expiryThreshold = new Date(Date.now() - EXPIRE_TIMEOUT_MS);
 
   const expiredOrders = await prisma.order.findMany({
@@ -326,13 +326,13 @@ export async function expirePendingOrders(
 
         await refundOrderResources(tx, order, {
           performedBy: 'Hệ thống (Auto-Expire)',
-          notePrefix: 'Hoàn kho do tự động hủy đơn quá hạn 5 phút',
+          notePrefix: 'Hoàn kho do tự động hủy đơn quá hạn 15 phút',
         });
       });
       if (didCancel) {
         cancelledCount++;
         logger?.log?.(
-          `[Auto-Expire 5m] Đơn hàng #${order.id} (${order.status}) đã tự động hủy do quá 5 phút chưa hoàn tất thanh toán. Đã hoàn trả nguyên liệu vào kho.`,
+          `[Auto-Expire 15m] Đơn hàng #${order.id} (${order.status}) đã tự động hủy do quá 15 phút chưa hoàn tất thanh toán. Đã hoàn trả nguyên liệu vào kho.`,
         );
       }
     } catch (err) {

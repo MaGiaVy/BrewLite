@@ -18,7 +18,7 @@ interface LoyaltyDrawerProps {
 export default function LoyaltyDrawer({ isOpen, onClose }: LoyaltyDrawerProps) {
   const router = useRouter();
   const { user, logout, refreshProfile } = useAuthStore();
-  const { setAppliedPromo, appliedPromo, cartTotal } = useCartStore();
+  const { setAppliedPromo, appliedPromo, cartTotal, clearCart } = useCartStore();
 
   const [redeemedToast, setRedeemedToast] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -408,6 +408,7 @@ export default function LoyaltyDrawer({ isOpen, onClose }: LoyaltyDrawerProps) {
             <button
               type="button"
               onClick={() => {
+                clearCart();
                 logout();
                 onClose();
               }}

@@ -39,7 +39,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       this.logger.error('Lỗi khi quét đơn hết hạn lúc khởi động:', err);
     });
 
-    // Định kỳ quét mỗi 15 giây để tự động hủy đơn PENDING quá 5 phút và hoàn trả kho
+    // Định kỳ quét mỗi 15 giây để tự động hủy đơn PENDING quá 15 phút và hoàn trả kho
     this.expirationInterval = setInterval(() => {
       this.cancelExpiredPendingOrders().catch((err) => {
         this.logger.error('Lỗi khi quét định kỳ đơn hết hạn:', err);
@@ -55,7 +55,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Tự động quét và hủy các đơn hàng PENDING & PAYMENT_FAILED đã quá 5 phút (TTL = 5 minutes).
+   * Tự động quét và hủy các đơn hàng PENDING & PAYMENT_FAILED đã quá 15 phút (TTL = 15 minutes).
    * Hoàn trả 100% nguyên vật liệu vào kho thông qua Transaction và CAS Guard (INV-01, INV-02).
    */
   async cancelExpiredPendingOrders(): Promise<number> {
@@ -612,7 +612,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
    * Lấy danh sách toàn bộ đơn hàng của user (Task 9 — GET /orders/me)
    */
   async getMyOrders(userId: number) {
-    // Chỉ kiểm tra và hủy các đơn quá 5 phút của chính user này
+    // Chỉ kiểm tra và hủy các đơn quá 15 phút của chính user này
     await expirePendingOrders(this.prisma, this.logger, { userId }).catch(() => 0);
 
     const orders = await this.prisma.order.findMany({
@@ -821,12 +821,12 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
 
     assertTransition(previousStatus, nextStatus);
 
-    // Thử lại thanh toán (PAYMENT_FAILED -> PENDING): kiểm tra TTL 5 phút, quá hạn -> CAS cancel + hoàn kho
+    // Thử lại thanh toán (PAYMENT_FAILED -> PENDING): kiểm tra TTL 15 phút, quá hạn -> CAS cancel + hoàn kho
     if (
       previousStatus === OrderStatus.PAYMENT_FAILED &&
       nextStatus === OrderStatus.PENDING
     ) {
-      const EXPIRE_TIMEOUT_MS = 5 * 60 * 1000;
+      const EXPIRE_TIMEOUT_MS = 15 * 60 * 1000;
       if (
         order.createdAt &&
         Date.now() - new Date(order.createdAt).getTime() > EXPIRE_TIMEOUT_MS
@@ -846,12 +846,12 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
           if (casResult.count > 0) {
             await refundOrderResources(tx, order, {
               performedBy: userId ? `User #${userId}` : 'Hệ thống (Auto-Expire)',
-              notePrefix: 'Hoàn kho do đơn hàng quá hạn 5 phút khi thử lại',
+              notePrefix: 'Hoàn kho do đơn hàng quá hạn 15 phút khi thử lại',
             });
           }
         });
         throw new BadRequestException(
-          'Đơn hàng đã quá hạn thanh toán (5 phút) và đã được tự động hủy.',
+          'Đơn hàng đã quá hạn thanh toán (15 phút) và đã được tự động hủy.',
         );
       }
 

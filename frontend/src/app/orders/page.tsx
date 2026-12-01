@@ -168,14 +168,14 @@ function PendingCountdown({
 }) {
   const expiredNotifiedRef = useRef(false);
   const [timeLeft, setTimeLeft] = useState(() => {
-    const expireTime = new Date(createdAt).getTime() + 5 * 60 * 1000;
+    const expireTime = new Date(createdAt).getTime() + 15 * 60 * 1000;
     return Math.max(0, Math.floor((expireTime - Date.now()) / 1000));
   });
 
   useEffect(() => {
     expiredNotifiedRef.current = false;
     const calcRemaining = () => {
-      const expireTime = new Date(createdAt).getTime() + 5 * 60 * 1000;
+      const expireTime = new Date(createdAt).getTime() + 15 * 60 * 1000;
       return Math.max(0, Math.floor((expireTime - Date.now()) / 1000));
     };
 
@@ -263,13 +263,13 @@ function OrderCard({
   const isActiveOrder = isActive(order.status) || isPendingStatus;
 
   const [isExpired, setIsExpired] = useState(() => {
-    const expireTime = new Date(order.createdAt).getTime() + 5 * 60 * 1000;
+    const expireTime = new Date(order.createdAt).getTime() + 15 * 60 * 1000;
     return Date.now() >= expireTime;
   });
 
   useEffect(() => {
     if (!isPendingStatus && !isPaymentFailed) return;
-    const expireTime = new Date(order.createdAt).getTime() + 5 * 60 * 1000;
+    const expireTime = new Date(order.createdAt).getTime() + 15 * 60 * 1000;
     const remainingMs = expireTime - Date.now();
     const timer = setTimeout(
       () => setIsExpired(true),
@@ -371,7 +371,7 @@ function OrderCard({
                     }`}
                   >
                     {isPaymentFailed
-                      ? "• Thanh toán lỗi • Có thể thử lại trong 5 phút"
+                      ? "• Thanh toán lỗi • Có thể thử lại trong 15 phút"
                       : "• Đang giữ nguyên liệu tại quầy"}
                   </span>
                 </div>
@@ -1177,7 +1177,7 @@ function OrdersContent() {
             </div>
           ) : (
             <>
-              {/* ── THÔNG BÁO ĐƠN CHỜ THANH TOÁN (5 PHÚT TỰ HỦY) ── */}
+              {/* ── THÔNG BÁO ĐƠN CHỜ THANH TOÁN (15 PHÚT TỰ HỦY) ── */}
               {pendingOrders.length > 0 && (
                 <div className="mb-6 rounded-2xl bg-gradient-to-r from-[#2c1810] via-[#3a2016] to-[#2c1810] text-[#fef8f4] border border-[#845326]/50 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl relative overflow-hidden">
                   <div className="absolute -right-8 -bottom-8 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
