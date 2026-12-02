@@ -27,7 +27,6 @@ import {
   X,
   Snowflake,
   Flame,
-  ExternalLink,
   ArrowRight,
 } from "lucide-react";
 import Header from "../components/Header";
@@ -1877,18 +1876,6 @@ function CheckoutContent() {
                                 </span>
                               </div>
                             </div>
-
-                            {/* Nút Mở Cổng ZaloPay Tab Mới */}
-                            {zaloPayData?.orderUrl && order.status === "PENDING" && !isOrderExpired && (
-                              <button
-                                type="button"
-                                onClick={() => window.open(zaloPayData.orderUrl, "_blank")}
-                                className="w-full py-2 px-3 bg-[#0068FF] hover:bg-[#0052CC] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition shadow-xs cursor-pointer"
-                              >
-                                <ExternalLink size={13} />
-                                {"Mở Cổng Thanh Toán ZaloPay (Thanh toán Sandbox trên Web)".normalize("NFC")}
-                              </button>
-                            )}
 
                             {/* Nút Chuyển sang Cổng Thanh Toán ZaloPay Gateway */}
                             <button
